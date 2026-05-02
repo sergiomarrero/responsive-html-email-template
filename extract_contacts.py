@@ -146,6 +146,10 @@ def walk_json(node, contacts: dict) -> None:
                 "to_address",
                 "recipients",
                 "sender_email",
+                "torecipients",
+                "ccrecipients",
+                "bccrecipients",
+                "replytorecipients",
             }:
                 if isinstance(value, str):
                     harvest_addresses(value, contacts)
@@ -156,6 +160,10 @@ def walk_json(node, contacts: dict) -> None:
                         elif isinstance(item, dict):
                             email = item.get("email") or item.get("address") or ""
                             name = item.get("name") or item.get("displayName") or ""
+                            nested = item.get("emailAddress")
+                            if not email and isinstance(nested, dict):
+                                email = nested.get("address") or nested.get("email") or ""
+                                name = name or nested.get("name") or nested.get("displayName") or ""
                             if email:
                                 add_contact(contacts, email, name)
                             else:
@@ -163,6 +171,10 @@ def walk_json(node, contacts: dict) -> None:
                 elif isinstance(value, dict):
                     email = value.get("email") or value.get("address") or ""
                     name = value.get("name") or value.get("displayName") or ""
+                    nested = value.get("emailAddress")
+                    if not email and isinstance(nested, dict):
+                        email = nested.get("address") or nested.get("email") or ""
+                        name = name or nested.get("name") or nested.get("displayName") or ""
                     if email:
                         add_contact(contacts, email, name)
                     else:
